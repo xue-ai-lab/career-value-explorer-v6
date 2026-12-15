@@ -272,11 +272,11 @@ V5.K_TALENT = [
         roles: ['project', 'pmo'],
         tier: 'C',
         verifyStatus: 'pending',
-        pendingReason: '本条为一般性行业观察（PMP/ACP/CSM/PRINCE2/PgMP 等认证常被列为项目经理岗位优先项），尚未附具体可核验的招聘链接；待补充真实招聘来源后再标注为已核验。',
+        pendingReason: '本条为一般性行业观察（PMP/PgMP/PfMP 等项目管理认证常被列为项目经理岗位优先项），尚未附具体可核验的招聘链接；待补充真实招聘来源后再标注为已核验。',
         sampleSize: '无具体抽样来源（一般性归纳）',
         limitation: '本条为一般性行业观察，无具体抽样来源与样本数量，不代表整个招聘市场；待补充具体可核验的招聘来源。',
         dimensions: ['growth'],
-        finding: '在公开招聘岗位中，PMP、ACP、CSM、PRINCE2、PgMP 等项目管理认证常被列为优先或加分项。（本观察为一般性归纳，具体招聘来源待补充核验。）',
+        finding: '在公开招聘岗位中，PMP、PgMP、PfMP 等项目管理认证常被列为优先或加分项。（本观察为一般性归纳，具体招聘来源待补充核验。）',
         support: '专业认证可作为能力证明的补充，但不是唯一门槛，需结合实际交付经验。'
     }
 ];

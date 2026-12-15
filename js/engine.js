@@ -35,6 +35,7 @@
     function jobKey(info) { const j = (info && info.job != null) ? info.job : 8; return V.JOB_KEY_MAP[j] || 'other'; }
     function jobOf(info) { return V.JOBS[jobKey(info)]; }
     function industryOf(info) { return V.INDUSTRIES[(info && info.industry != null) ? info.industry : 9] || V.INDUSTRIES[9]; }
+    function jobScene(info) { return V.JOB_SCENE[jobKey(info)] || V.INDUSTRY_SCENE[(info && info.industry != null) ? info.industry : 9] || V.INDUSTRY_SCENE[9]; }
 
     /* ---------- 首页 ---------- */
     function initHome() {
@@ -301,7 +302,6 @@
         el('future-content').innerHTML = buildFuture(result, profile);
         el('industry-insight-content').innerHTML = buildIndustryInsight(result);
         el('paths-content').innerHTML = buildPaths(result);
-        el('advice-content').innerHTML = buildAdvice(result, profile);
         el('action-card').innerHTML = buildActionCard(result, profile);
         el('materials-content').innerHTML = buildGrowthPack(result);
 
@@ -377,7 +377,7 @@
         const stage = V.STAGES[result.info.years] || V.STAGES[0];
         const jb = jobOf(result.info);
         const ind = industryOf(result.info);
-        const scene = V.INDUSTRY_SCENE[result.info.industry] || V.INDUSTRY_SCENE[9];
+        const scene = jobScene(result.info);
         const feats = stage.features.map(f => '<li>' + esc(f) + '</li>').join('');
         return '<div class="block"><h4>📍 你现在大致处于：' + esc(stage.name) + '</h4><p>结合 ' + yearsLabel(result.info) + ' 的「' + esc(jb.name) + '」岗位与「' + esc(ind.name) + '」行业背景，这一阶段的典型特征包括：</p><ul class="report-list">' + feats + '</ul></div>' +
             '<div class="block"><h4>🧭 为什么这样判断</h4><p>' + esc(stage.judge) + ' 在「' + esc(ind.name) + '」行业，这些特征会具体表现为：' + esc(jb.coreDuty.join('、')) + ' 等方面的实际节奏。</p><p style="margin-top:8px;color:var(--ink-3)">' + esc(scene) + '</p></div>';
@@ -414,7 +414,7 @@
     /* 06 AI 时代价值变化 */
     function buildAI(result) {
         const jb = jobOf(result.info);
-        const scene = V.INDUSTRY_SCENE[result.info.industry] || V.INDUSTRY_SCENE[9];
+        const scene = jobScene(result.info);
         const aiScore = result.normalized.ai;
         let aiLens = '';
         if (aiScore >= 60) aiLens = '你对 AI 保持着主动适应的姿态，这与岗位变化方向是匹配的，可以继续把 AI 用进更核心的环节。';
@@ -428,17 +428,17 @@
             '<div class="block"><h4>⚡ 会被 AI 增强的部分</h4><p>' + esc(jb.aiEnhanced) + '。</p></div>' +
             '<div class="block"><h4>💡 哪些能力会更有价值</h4><p>' + esc(jb.humanValue) + '</p></div>' +
             '<div class="block"><h4>🧭 你如何用 AI 增强自己的优势</h4><p>你的突出能力是「' + esc(V.DIMENSIONS[topDim].name) + '」。结合它，你可以把 AI 作为「省时间的杠杆」，把省下的时间更多投向 ' + esc(V.DIMENSIONS[topDim].desc) + ' 这类更难被替代的工作。' + esc(aiLens) + '</p><p style="margin-top:8px">' + esc(why) + '</p></div>' +
-            '<div class="block"><h4>🏭 行业中的实际场景（示例）</h4><p>' + esc(scene) + '</p></div>';
+            '<div class="block"><h4>🏭 你的岗位中的实际场景（示例）</h4><p>' + esc(scene) + '</p></div>';
     }
 
     /* 07 未来 3–5 年方向 */
     function buildFuture(result, profile) {
         const jb = jobOf(result.info);
         const ind = industryOf(result.info);
-        const scene = V.INDUSTRY_SCENE[result.info.industry] || V.INDUSTRY_SCENE[9];
+        const scene = jobScene(result.info);
         const top = result.order.slice(0, 3).map(d => V.DIMENSIONS[d].name).join('、');
         return '<div class="block"><h4>📈 岗位发展趋势</h4><p>' + esc(jb.name) + ' 未来更可能向：' + esc(jb.evolveTo) + ' 演进。</p></div>' +
-            '<div class="block"><h4>🏭 行业背景的影响</h4><p>' + esc(ind.context) + '</p><p style="margin-top:8px;color:var(--ink-3)">' + esc(scene) + '</p></div>' +
+            '<div class="block"><h4>🏭 行业背景的影响</h4><p>' + esc(ind.context) + '</p></div>' +
             '<div class="block"><h4>✅ 你已经具备的能力</h4><p>本次测评中较突出的是：' + esc(top) + '（优势方向：' + profile.name + '）。这些是你继续往前走的底子。</p></div>' +
             '<div class="block"><h4>🎯 未来需要储备的能力</h4><p>' + esc(jb.need.join('、')) + '。它们决定你在下一阶段能不能承担更大的责任和机会。</p></div>' +
             '<div class="block"><h4>🔭 可能的机会与风险</h4><p><strong>机会：</strong>' + esc(ind.opportunity) + ' <strong>风险：</strong>' + esc(ind.risk) + '</p></div>';
@@ -485,22 +485,17 @@
         k.trends.slice(0, 2).forEach(t => { html += '<div class="block"><h4>📈 趋势 · ' + esc(t.org) + '</h4><p>' + cite(t) + '</p><p style="margin-top:6px">' + esc(t.finding) + '</p></div>'; });
         if (k.cases.length) {
             html += '<div class="block"><h4>🏢 企业标杆实践</h4><ul class="report-list">' + k.cases.slice(0, 2).map(c => '<li>' + cite(c) + '——' + esc(c.finding) + '</li>').join('') + '</ul></div>';
-        } else {
-            html += '<div class="block"><h4>🏢 企业标杆实践</h4><p style="color:var(--ink-3)">该行业暂缺可核验的公开企业案例（截至 2026-12-14 采集），不引用其他行业案例替代。</p></div>';
         }
         if (k.talent.length) {
             html += '<div class="block"><h4>👥 人才市场观察（招聘样本，非全市场结论）</h4>' + k.talent.map(t => '<p>' + cite(t) + '</p><p style="margin-top:4px">' + esc(t.finding) + '</p>').join('') + '</div>';
         }
-        if (k.standards.length) {
-            html += '<div class="block"><h4>📚 专业标准</h4><ul class="report-list">' + k.standards.slice(0, 3).map(s => '<li>' + cite(s) + '</li>').join('') + '</ul></div>';
-        }
         const anchor = specReport || k.trends[0] || k.reports[0];
         if (anchor) {
-            html += '<div class="block block-insight"><h4>💡 关键洞察：这些变化与你的关系</h4>' +
+            html += '<div class="block block-insight"><h4>💡 关键洞察</h4>' +
                 '<p><strong>【外部依据】</strong>' + cite(anchor) + '：' + esc(anchor.finding) + '</p>' +
                 '<p><strong>【岗位影响】</strong>' + esc(anchor.support) + '，这也直接影响「' + esc(jb.name) + '」岗位的日常。' + '</p>' +
                 '<p><strong>【个人测评发现】</strong>' + esc(personalFinding(result)) + '</p>' +
-                '<p><strong>【发展建议】</strong>结合以上，建议你下一阶段优先投入「' + firstPath.icon + ' ' + esc(firstPath.name) + '」：' + esc(firstPath.action30) + '</p>' +
+                '<p><strong>【发展建议】</strong>结合以上，建议你下一阶段优先投入「' + firstPath.icon + ' ' + esc(firstPath.name) + '」方向——' + esc(firstPath.desc) + '</p>' +
                 '<p><strong>【未来价值】</strong>逐步提升这项能力，有助于你在' + esc(ind.name) + '行业的变化中保持适应力，增强未来岗位竞争中的选择空间。</p>' +
                 '</div>';
         }
@@ -538,47 +533,23 @@
             const d = P[key];
             return '<div class="block" style="border-left:3px solid ' + d.color + '"><h4>' + d.icon + ' ' + tag + '：' + esc(d.name) + '（亲和度 ' + p.aff[key] + '）</h4>' +
                 '<p><strong>为什么：</strong>' + esc(d.fit) + '</p>' +
-                '<p><strong>需要储备：</strong>' + esc(d.need.join('、')) + '</p>' +
-                '<p><strong>30 天行动：</strong>' + esc(d.action30) + '</p></div>';
+                '<p><strong>需要储备：</strong>' + esc(d.need.join('、')) + '</p></div>';
         };
         let html = row(p.first, '第一优先') + row(p.second, '第二优先');
-        html += '<div class="block" style="border-left:3px solid #CBD5E1"><h4>⏸️ 暂时不必优先投入：' + esc(P[p.deprioritized].name) + '</h4><p>不是说这条路不好，而是基于你当前的测评结果，它对你现阶段的边际收益相对较低。等前两项更稳固后再回来也不迟。</p></div>';
         if (p.note) html += '<div class="block"><h4>⚠️ 判断边界</h4><p>' + esc(p.note) + '</p></div>';
         return html;
     }
 
-    /* 09 成长建议（结合岗位给出具体、可执行的动作） */
-    function buildAdvice(result, profile) {
-        const p = pickPaths(result);
-        const lowDim = result.order[result.order.length - 1];
-        const low = V.DIMENSIONS[lowDim];
-        const firstPath = V.PATHS[p.first];
-        const jadv = V.JOB_ADVICE[jobKey(result.info)] || V.JOB_ADVICE.other;
-        const jb = jobOf(result.info);
-        const items = [
-            { icon: '1️⃣', title: '先做（30 天）· ' + firstPath.action30, detail: '来自你的第一优先方向「' + firstPath.name + '」，能在 30 天内看到结果。' },
-            { icon: '2️⃣', title: jadv[0].do, detail: '针对「' + jb.name + '」的具体动作。' + jadv[0].gain + '。' },
-            { icon: '3️⃣', title: jadv[1].do, detail: jadv[1].gain + '；同时把「' + low.name + '」（当前 ' + result.normalized[lowDim] + ' 分）补到不影响你往前走。' }
-        ];
-        let html = '<div class="block"><h4>📌 建议的优先级排序</h4><p>基于你的岗位（' + esc(jb.name) + '）、阶段和答题表现，把行动按"先做什么、暂时不必优先做什么"排好：</p></div>';
-        items.forEach(it => { html += '<div class="block"><h4>' + it.icon + ' ' + esc(it.title) + '</h4><p>' + esc(it.detail) + '</p></div>'; });
-        html += '<div class="block" style="border-left:3px solid #CBD5E1"><h4>⏸️ 暂时不必优先做</h4><p>' + esc(V.PATHS[p.deprioritized].name) + ' 可以放一放；在「' + esc(profile.name) + '」这个优势方向没站稳之前，不建议同时铺开太多线，避免精力被稀释。</p></div>';
-        return html;
-    }
-
-    /* 11 行动卡（7 项） */
+    /* 10 行动卡（6 项） */
     function buildActionCard(result, profile) {
         const topDim = profile.signature;
         const lowest = result.order[result.order.length - 1];
-        const p = pickPaths(result);
-        const firstPath = V.PATHS[p.first];
         const lowDim = V.DIMENSIONS[lowest];
         const book = V.K_BOOKS[lowest] || V.K_BOOKS.delivery;
         const learn = V.K_LEARNING[lowest] || V.K_LEARNING.delivery;
         const rows = [
             { icon: '💪', label: '当前最值得发挥的优势', text: profile.name + '：' + profile.strengths[0].title },
             { icon: '📈', label: '最值得补充的一项能力', text: lowDim.name },
-            { icon: '⚡', label: '未来 30 天的一项行动', text: firstPath.action30 },
             { icon: '🏗', label: '值得长期沉淀的资产', text: '一套属于你的' + V.DIMENSIONS[topDim].short + '方法与成果案例集' },
             { icon: '📖', label: '推荐阅读（一本书）', text: book.title + '（' + book.author + '）· ' + book.theme },
             { icon: '🎓', label: '推荐学习（课程主题）', text: learn.course },
@@ -595,7 +566,6 @@
         const def = V.MATERIALS_DEF[key];
         const cfg = V.MATERIALS[key] || {};
         const title = cfg.title || def.title;
-        const url = cfg.url || '';
         const jb = jobOf(result.info);
         const jadv = V.JOB_ADVICE[jobKey(result.info)] || V.JOB_ADVICE.other;
         const lowDim = result.order[result.order.length - 1];
@@ -605,14 +575,10 @@
         const roleItem = '<li>岗位专项 · ' + esc(jb.name) + '：' + esc(jadv[0].do) + '</li>';
         const weakItem = '<li>短板专项 · ' + esc(V.DIMENSIONS[lowDim].name) + '：' + esc(learn.practice) + '</li>';
         const bookItem = '<li>推荐阅读 · ' + esc(book.title) + '（' + esc(book.author) + '）</li>';
-        const courseItem = '<li>学习主题 · ' + esc(learn.course) + '（参考标准：' + esc(learn.standard) + '）</li>';
+        const courseItem = '<li>学习主题 · ' + esc(learn.course) + '（参考方向：' + esc(learn.standard) + '）</li>';
         let html = '<div class="block"><h4>' + def.icon + ' 为你匹配的成长加速包：' + esc(title) + '</h4><p>' + esc(def.desc) + '</p><ul class="report-list">' + items + roleItem + weakItem + bookItem + courseItem + '</ul></div>';
-        html += '<div class="block"><h4>🎯 为什么推荐这套组合</h4><p>' + esc(book.why) + ' 同时针对你的短板「' + esc(V.DIMENSIONS[lowDim].name) + '」（当前 ' + result.normalized[lowDim] + ' 分），补到不影响你往前走即可。</p></div>';
-        if (url) {
-            html += '<div class="block"><a href="' + esc(url) + '" target="_blank" rel="noopener" class="material-link">下载这份资料</a></div>';
-        } else {
-            html += '<div class="block" style="border-left:3px solid #CBD5E1"><p style="color:var(--ink-3)">📎 资料文件与下载链接正在准备中（待配置）。以上书籍、课程主题与实践工具均为公开可得的真实资源，可自行搜索获取，不影响核心测评结果。</p></div>';
-        }
+        html += '<div class="block"><h4>🎯 为什么推荐这套组合</h4><p>' + esc(book.why) + '</p><p style="margin-top:6px">它主要解决你在「' + esc(V.DIMENSIONS[lowDim].name) + '」上的短板（当前 ' + result.normalized[lowDim] + ' 分），帮你补上「' + esc(V.DIMENSIONS[lowDim].desc) + '」这部分能力，学习方向可参考：' + esc(learn.standard) + '。</p></div>';
+        html += '<div class="block" style="border-left:3px solid #CBD5E1"><p style="color:var(--ink-3)">如果你希望进一步了解报告中提到的项目管理、项目集管理、AI 应用等相关学习资料，可以联系光环教育老师获取适合自己的参考资料与学习建议。</p></div>';
         return html;
     }
     /* 供导出节点与报告复用：成长加速包标题与条目 */
@@ -722,27 +688,20 @@
             '</div>' +
             '<div class="ex-card">' +
                 '<div class="ex-section-title">09 · 未来发展路径推荐</div>' +
-                '<div class="ex-item"><div class="ex-item-title">第一优先 · ' + esc(P[p.first].name) + '</div><div class="ex-item-body">' + esc(P[p.first].action30) + '</div></div>' +
+                '<div class="ex-item"><div class="ex-item-title">第一优先 · ' + esc(P[p.first].name) + '</div><div class="ex-item-body">' + esc(P[p.first].desc) + '</div></div>' +
                 '<div class="ex-item"><div class="ex-item-title">第二优先 · ' + esc(P[p.second].name) + '</div><div class="ex-item-body">' + esc(P[p.second].desc) + '</div></div>' +
-                '<div class="ex-item"><div class="ex-item-title">暂时不必优先 · ' + esc(P[p.deprioritized].name) + '</div><div class="ex-item-body">' + esc(P[p.deprioritized].desc) + '</div></div>' +
             '</div>' +
             '<div class="ex-card">' +
-                '<div class="ex-section-title">10 · 成长行动建议</div>' +
-                '<div class="ex-item"><div class="ex-item-title">· 未来 30 天</div><div class="ex-item-body">' + esc(P[p.first].action30) + '</div></div>' +
-                '<div class="ex-item"><div class="ex-item-title">· 最值得补齐的能力</div><div class="ex-item-body">' + esc(V.DIMENSIONS[low[0]].name) + '</div></div>' +
-            '</div>' +
-            '<div class="ex-card">' +
-                '<div class="ex-section-title">11 · 个人成长行动卡</div>' +
+                '<div class="ex-section-title">10 · 个人成长行动卡</div>' +
                 '<div class="ex-item"><div class="ex-item-title">· 当前最值得发挥的优势</div><div class="ex-item-body">' + esc(profile.name + '：' + profile.strengths[0].title) + '</div></div>' +
                 '<div class="ex-item"><div class="ex-item-title">· 最值得补充的一项能力</div><div class="ex-item-body">' + esc(V.DIMENSIONS[low[0]].name) + '</div></div>' +
-                '<div class="ex-item"><div class="ex-item-title">· 未来 30 天的一项行动</div><div class="ex-item-body">' + esc(P[p.first].action30) + '</div></div>' +
                 '<div class="ex-item"><div class="ex-item-title">· 值得长期沉淀的职业资产</div><div class="ex-item-body">' + esc('一套属于你的' + V.DIMENSIONS[profile.signature].short + '方法与成果案例集') + '</div></div>' +
                 '<div class="ex-item"><div class="ex-item-title">· 推荐阅读</div><div class="ex-item-body">' + esc((V.K_BOOKS[low[0]] || V.K_BOOKS.delivery).title + '（' + (V.K_BOOKS[low[0]] || V.K_BOOKS.delivery).author + '）') + '</div></div>' +
                 '<div class="ex-item"><div class="ex-item-title">· 推荐学习</div><div class="ex-item-body">' + esc((V.K_LEARNING[low[0]] || V.K_LEARNING.delivery).course) + '</div></div>' +
                 '<div class="ex-item"><div class="ex-item-title">· 推荐实践</div><div class="ex-item-body">' + esc((V.K_LEARNING[low[0]] || V.K_LEARNING.delivery).practice) + '</div></div>' +
             '</div>' +
             '<div class="ex-card">' +
-                '<div class="ex-section-title">12 · 成长加速包</div>' +
+                '<div class="ex-section-title">11 · 成长加速包</div>' +
                 '<div class="ex-item"><div class="ex-item-title">· ' + esc(gp.title) + '</div><div class="ex-item-body">' + esc(gp.items.join('；')) + '</div></div>' +
             '</div>' +
             '<div class="ex-foot">《项目管理的段位测评报告》 · 看清当前段位，找到下一阶段的能力突破口</div>';
@@ -933,7 +892,6 @@
     V.__buildMaterials = buildGrowthPack; // 兼容旧测试钩子
     V.__buildDirectionNote = buildDirectionNote;
     V.__buildHeroDirection = buildHeroDirection;
-    V.__buildAdvice = buildAdvice;
     V.__buildActionCard = buildActionCard;
     V.__matchKnowledge = matchKnowledge;
     V.__buildIndustryInsight = buildIndustryInsight;
