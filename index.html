@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="《项目管理的段位测评报告》—— 看清当前段位，找到下一阶段的能力突破口。">
+    <title>项目管理的段位测评报告 · V6.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 首页 -->
+    <div id="page-home" class="page active">
+        <div class="home-wrap">
+            <div class="brand-badge">项目管理的段位测评报告</div>
+            <h1 class="home-title">测测你的项目管理段位，<br>看看下一阶段如何突破？</h1>
+            <p class="home-subtitle">3 分钟，10 道贴近工作的小题，看清你现在的位置。</p>
+            <button id="btn-start" class="btn-primary btn-start-big">开始测评</button>
+            <button id="btn-resume" class="btn-resume hidden">继续上次未完成的测评</button>
+            <p class="home-privacy">🔒 只在本机计算，不会上传任何信息</p>
+        </div>
+    </div>
+
+    <!-- 信息收集页（3 项） -->
+    <div id="page-info" class="page">
+        <div class="info-wrap">
+            <div class="info-head">
+                <h2 class="info-title">先简单了解一下你</h2>
+                <p class="info-sub">只收集 3 项信息，让报告更贴合你的真实情况，约 30 秒。</p>
+            </div>
+            <div id="info-fields" class="info-fields"></div>
+            <div class="info-foot">
+                <button id="btn-start-quiz" class="btn-primary">开始测评</button>
+                <p id="info-hint" class="info-hint">请完成岗位、行业、工作年限三项后开始</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 答题页 -->
+    <div id="page-quiz" class="page">
+        <div class="quiz-header">
+            <button id="btn-prev" class="btn-prev" aria-label="上一题">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="quiz-progress">
+                <div class="quiz-progress-track"><div id="progress-fill" class="quiz-progress-fill"></div></div>
+                <span id="progress-label" class="quiz-progress-label">1 / 10</span>
+            </div>
+        </div>
+        <div class="quiz-body">
+            <div class="quiz-type" id="quiz-type"></div>
+            <div id="scenario" class="scenario"></div>
+            <h2 id="question-text" class="question-text"></h2>
+            <div id="options-container" class="options-container"></div>
+        </div>
+    </div>
+
+    <!-- 加载页 -->
+    <div id="page-loading" class="page">
+        <div class="loading-wrap">
+            <div class="loading-ring"><span></span></div>
+            <p id="loading-text" class="loading-text">正在结合你的岗位分析…</p>
+        </div>
+    </div>
+
+    <!-- 报告页 -->
+    <div id="page-report" class="page">
+        <div class="report-container">
+
+            <!-- 顶部：三项用户信息（醒目） -->
+            <div class="report-meta" id="report-meta"></div>
+
+            <!-- 01 我的项目管理段位（三层结果体系） -->
+            <header class="report-hero">
+                <div class="report-hero-kicker">本次测评的核心结果</div>
+
+                <!-- 第一层：项目管理段位 -->
+                <div class="layer layer-rank">
+                    <div class="layer-label"><span class="layer-num">第一层</span>项目管理段位</div>
+                    <div class="rank-row">
+                        <span class="rank-icon" id="rank-icon"></span>
+                        <span class="rank-badge" id="rank-badge"></span>
+                        <span class="rank-score" id="rank-score"></span>
+                    </div>
+                    <p class="rank-tagline" id="rank-tagline"></p>
+                    <p class="rank-desc" id="rank-desc"></p>
+                    <p class="rank-focus" id="rank-focus"></p>
+                </div>
+
+                <div class="report-divider"></div>
+
+                <!-- 第二层：我的优势方向（能力特点，非第二个段位） -->
+                <div class="layer layer-direction">
+                    <div class="layer-label"><span class="layer-num">第二层</span>我的优势方向</div>
+                    <div class="report-avatar" id="report-avatar"></div>
+                    <h2 class="report-name" id="report-name"></h2>
+                    <p class="report-tagline" id="report-tagline"></p>
+                    <p class="report-intro" id="report-intro"></p>
+                    <div class="report-traits" id="report-traits"></div>
+                    <p class="direction-note" id="direction-note"></p>
+                </div>
+
+                <div class="report-divider"></div>
+
+                <!-- 第三层：AI时代发展方向 -->
+                <div class="layer layer-future">
+                    <div class="layer-label"><span class="layer-num">第三层</span>AI 时代发展方向</div>
+                    <p class="hero-direction" id="hero-direction"></p>
+                </div>
+            </header>
+
+            <!-- 02 六维能力评估 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">02</span>六维能力评估</h3>
+                <div class="radar-card">
+                    <div id="radar-container" class="radar-container"></div>
+                    <div id="dimension-cards" class="dimension-cards"></div>
+                </div>
+            </section>
+
+            <!-- 03 我的职业发展阶段 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">03</span>我的职业发展阶段</h3>
+                <div id="stage-content" class="stack"></div>
+            </section>
+
+            <!-- 04 我的隐藏优势 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">04</span>我的隐藏优势</h3>
+                <div id="strengths-content" class="stack"></div>
+            </section>
+
+            <!-- 05 下一阶段需要关注的突破方向 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">05</span>下一阶段需要关注的突破方向</h3>
+                <div id="breakthrough-content" class="stack"></div>
+            </section>
+
+            <!-- 06 AI时代的价值变化 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">06</span>AI 时代的价值变化</h3>
+                <div id="ai-content" class="stack"></div>
+            </section>
+
+            <!-- 07 未来3-5年发展方向 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">07</span>未来 3–5 年发展方向</h3>
+                <div id="future-content" class="stack"></div>
+            </section>
+
+            <!-- 08 行业与岗位参考（外部依据 + 与你的关系） -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">08</span>行业与岗位参考</h3>
+                <div id="industry-insight-content" class="stack"></div>
+            </section>
+
+            <!-- 09 未来发展路径推荐 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">09</span>未来发展路径推荐</h3>
+                <div id="paths-content" class="stack"></div>
+            </section>
+
+            <!-- 10 下一阶段成长建议 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">10</span>下一阶段成长建议</h3>
+                <div id="advice-content" class="stack"></div>
+            </section>
+
+            <!-- 11 个人成长行动卡 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">11</span>个人成长行动卡</h3>
+                <div id="action-card" class="action-card"></div>
+            </section>
+
+            <!-- 12 成长加速包 -->
+            <section class="report-section">
+                <h3 class="section-title"><span class="section-num">12</span>成长加速包</h3>
+                <div id="materials-content" class="stack"></div>
+            </section>
+
+            <p class="report-disclaimer">本报告由你的答题在本地计算生成，是一份用于自我探索与规划的项目管理发展参考，不构成能力评级、职业资格判断或心理诊断。岗位趋势为一般性分析，具体以你所在行业和企业为准。</p>
+
+            <div class="report-actions">
+                <button id="btn-save-image" class="btn-primary btn-save-image">一键保存我的测评报告</button>
+                <button id="btn-retake" class="btn-secondary">重新测评</button>
+                <button id="btn-clear" class="btn-ghost">清除本地数据</button>
+            </div>
+            <p class="save-hint">图片在本机本地生成并保存，可发给自己、朋友或销售，不会上传你的任何信息。</p>
+        </div>
+    </div>
+
+    <!-- 图片预览弹窗（移动端 / 微信不支持自动下载时的兜底） -->
+    <div id="preview-modal" class="modal hidden">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-panel">
+            <button class="modal-close" data-close aria-label="关闭">&times;</button>
+            <h3 class="modal-title">你的测评报告已生成</h3>
+            <img id="preview-image" class="preview-image" alt="报告长图">
+            <div id="preview-list" class="preview-actions"></div>
+            <p class="modal-hint">微信内如无法直接下载，请长按图片选择「保存图片」。</p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- 导出用长图节点（html2canvas 渲染目标，不显示在页面） -->
+    <div id="export-root" class="export-root" aria-hidden="true"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/config.knowledge.js"></script>
+    <script src="js/config.sales.js"></script>
+    <script src="js/vendor/html2canvas.min.js"></script>
+    <script src="js/engine.js"></script>
+</body>
+</html>
