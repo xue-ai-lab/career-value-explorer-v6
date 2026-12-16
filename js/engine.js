@@ -38,18 +38,41 @@
     function jobScene(info) { return V.JOB_SCENE[jobKey(info)] || V.INDUSTRY_SCENE[(info && info.industry != null) ? info.industry : 9] || V.INDUSTRY_SCENE[9]; }
 
     /* ---------- 首页 ---------- */
+    function resetState() {
+        state.info = { job: null, industry: null, years: null, jobOther: '', industryOther: '' };
+        state.index = 0; state.answers = {}; state.questions = []; state.result = null;
+    }
+    function startNewAssessment() {
+        // 放弃未完成的进度；保留上一份已完成报告，等新报告生成后再覆盖（不擅自删除用户数据）
+        clearProgress();
+        resetState();
+        showPage('info');
+        renderInfo();
+    }
     function initHome() {
         const prog = loadProgress();
+        const result = loadResult();
         const resumeBtn = el('btn-resume');
-        if (prog && prog.answers && Object.keys(prog.answers).length > 0) resumeBtn.classList.remove('hidden');
-        else resumeBtn.classList.add('hidden');
-        el('btn-start').onclick = () => { clearAll(); state.info = { job: null, industry: null, years: null, jobOther: '', industryOther: '' }; state.index = 0; state.answers = {}; state.questions = []; state.result = null; showPage('info'); renderInfo(); };
+        const viewBtn = el('btn-view-report');
+        const hasProgress = prog && prog.answers && Object.keys(prog.answers).length > 0;
+        const hasResult = result && result.normalized && result.primary;
+        if (hasProgress) resumeBtn.classList.remove('hidden'); else resumeBtn.classList.add('hidden');
+        if (viewBtn) { if (hasResult) viewBtn.classList.remove('hidden'); else viewBtn.classList.add('hidden'); }
+        el('btn-start').onclick = startNewAssessment;
         resumeBtn.onclick = () => {
-            if (prog) {
+            if (hasProgress) {
                 state.info = prog.info || {}; state.index = Math.min(prog.index || 0, (prog.questions && prog.questions.length ? prog.questions.length : 10) - 1); state.answers = prog.answers || {}; state.questions = prog.questions || buildQuestionSet(state.info); state.result = null;
                 showPage('quiz'); renderQuestion();
             }
         };
+        if (viewBtn) {
+            viewBtn.onclick = () => {
+                if (hasResult) {
+                    state.result = result; state.info = result.info || {}; state.answers = result.answers || {}; state.questions = buildQuestionSet(state.info);
+                    showPage('report'); renderReport(result);
+                }
+            };
+        }
     }
 
     /* ---------- 信息收集（3 项） ---------- */
@@ -307,8 +330,8 @@
 
         // 按钮
         el('btn-save-image').onclick = saveReportImage;
-        el('btn-retake').onclick = () => { clearAll(); showPage('home'); initHome(); };
-        el('btn-clear').onclick = () => { clearAll(); showPage('home'); initHome(); toast('已清除本地数据'); };
+        el('btn-retake').onclick = startNewAssessment;
+        el('btn-clear').onclick = () => { clearAll(); resetState(); showPage('home'); initHome(); toast('已清除本地数据'); };
 
         buildExportDOM(result); // 预渲染导出节点
     }
@@ -904,12 +927,5 @@
         initHome();
         initModals();
         el('btn-prev').addEventListener('click', () => { if (state.index > 0) { state.index--; renderQuestion(); } });
-        const cached = loadResult();
-        const prog = loadProgress();
-        const hasProgress = prog && prog.answers && Object.keys(prog.answers).length > 0;
-        if (cached && cached.normalized && cached.primary && !hasProgress) {
-            state.result = cached; state.info = cached.info || {}; state.answers = cached.answers || {}; state.questions = buildQuestionSet(state.info);
-            showPage('report'); renderReport(cached);
-        }
     });
 })();
